@@ -63,6 +63,12 @@ prioridade = conexao.execute(
 for linha in prioridade:
     print(linha)
 
+total_prioridade_centavos = conexao.execute(
+    "SELECT SUM(valor_centavos) FROM parcelas WHERE dias > ?",
+    (LIMITE_DIAS,)
+).fetchone()[0]
+print(f"Total prioridade: R$ {Decimal(total_prioridade_centavos) / 100:.2f}")
+
 conexao.commit()
 conexao.close()
 print("Tabela parcelas pronta.")
