@@ -1,8 +1,43 @@
 import sqlite3
 
+from decimal import Decimal, InvalidOperation
+
+def ler_nome(pergunta):
+    while True:
+        nome = input(pergunta).strip()
+        if nome != "":
+            return nome
+        print("Insira algum nome.")
+
+def ler_valor(pergunta):
+    while True:
+        try:
+            valor = Decimal(input(pergunta).strip().replace(",", "."))
+            if valor.is_finite():
+                return valor
+        except InvalidOperation:
+            pass
+        print("Valor inválido. Digite um número, ex: 89.90")
+
+def ler_inteiro(pergunta):
+    while True:
+        try:
+            return int(input(pergunta))
+        except ValueError:
+            print("Valor inválido. Digite um número inteiro, ex: 15")
+
 conexao = sqlite3.connect("verbo.db")
 
 conexao.execute("""CREATE TABLE IF NOT EXISTS parcelas (nome TEXT, valor_centavos INTEGER, dias INTEGER)""")
+
+nome = ler_nome("Nome do aluno: ")
+valor = ler_valor("Valor da parcela: ")
+dias = ler_inteiro("Dias de atraso: ")
+valor_centavos = int(valor * 100)
+conexao.execute(
+    "INSERT INTO parcelas (nome, valor_centavos, dias) VALUES (?, ?, ?)",
+    (nome, valor_centavos, dias)
+)
 
 linhas = conexao.execute("SELECT nome, valor_centavos, dias FROM parcelas").fetchall()
 for linha in linhas:
