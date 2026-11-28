@@ -1,8 +1,10 @@
 import sqlite3
 
 from decimal import Decimal, InvalidOperation
+from pathlib import Path
 
 LIMITE_DIAS = 30
+CAMINHO_BANCO = Path(__file__).parent / "verbo.db"
 
 def ler_nome(pergunta):
     while True:
@@ -28,7 +30,7 @@ def ler_inteiro(pergunta):
         except ValueError:
             print("Valor inválido. Digite um número inteiro, ex: 15")
 
-conexao = sqlite3.connect("verbo.db")
+conexao = sqlite3.connect(CAMINHO_BANCO)
 
 conexao.execute("""CREATE TABLE IF NOT EXISTS parcelas (nome TEXT, valor_centavos INTEGER, dias INTEGER)""")
 
