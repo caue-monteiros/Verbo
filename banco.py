@@ -46,8 +46,8 @@ while True:
         break
 
 linhas = conexao.execute("SELECT nome, valor_centavos, dias FROM parcelas").fetchall()
-for linha in linhas:
-    print(linha)
+for nome, centavos, dias in linhas:
+    print(f"- {nome}: R$ {Decimal(centavos) / 100:.2f} ({dias} dias)")
 
 quantidade, total_centavos = conexao.execute(
     "SELECT COUNT(*), SUM(valor_centavos) FROM parcelas"
@@ -60,8 +60,8 @@ prioridade = conexao.execute(
     "SELECT nome, valor_centavos, dias FROM parcelas WHERE dias > ?",
     (LIMITE_DIAS,)
 ).fetchall()
-for linha in prioridade:
-    print(linha)
+for nome, centavos, dias in prioridade:
+    print(f"- {nome}: R$ {Decimal(centavos) / 100:.2f} ({dias} dias)")
 
 total_prioridade_centavos = conexao.execute(
     "SELECT SUM(valor_centavos) FROM parcelas WHERE dias > ?",
