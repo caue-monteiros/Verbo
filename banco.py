@@ -30,14 +30,18 @@ conexao = sqlite3.connect("verbo.db")
 
 conexao.execute("""CREATE TABLE IF NOT EXISTS parcelas (nome TEXT, valor_centavos INTEGER, dias INTEGER)""")
 
-nome = ler_nome("Nome do aluno: ")
-valor = ler_valor("Valor da parcela: ")
-dias = ler_inteiro("Dias de atraso: ")
-valor_centavos = int(valor * 100)
-conexao.execute(
-    "INSERT INTO parcelas (nome, valor_centavos, dias) VALUES (?, ?, ?)",
-    (nome, valor_centavos, dias)
-)
+while True:
+    nome = ler_nome("Nome do aluno: ")
+    valor = ler_valor("Valor da parcela: ")
+    dias = ler_inteiro("Dias de atraso: ")
+    valor_centavos = int(valor * 100)
+    conexao.execute(
+        "INSERT INTO parcelas (nome, valor_centavos, dias) VALUES (?, ?, ?)",
+        (nome, valor_centavos, dias)
+    )
+    continuar = input("Cadastrar outra? (s/n): ").strip().lower()
+    if continuar != "s":
+        break
 
 linhas = conexao.execute("SELECT nome, valor_centavos, dias FROM parcelas").fetchall()
 for linha in linhas:
