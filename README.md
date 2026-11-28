@@ -10,6 +10,7 @@ Trabalho desde 2023 no pós-vendas de uma edtech, lidando com cobrança, cancela
 
 - **aluno.py**: cadastra uma turma inteira. Para cada aluno, pergunta nome, plano, mensalidade e meses pagos, aplica 15% de desconto no plano anual e guarda tudo numa ficha. No fim, mostra quantos alunos foram cadastrados, o total da turma e o total separado por plano (anual e mensal). O código é organizado em funções: `cadastrar_turma()` faz o cadastro e devolve a turma, e `mostrar_resumo(turma)` recebe a turma e mostra o resumo.
 - **cobranca.py**: régua de cobrança. Cadastra parcelas em atraso (aluno, valor e dias de atraso), aplica multa de 2% nas parcelas com mais de 30 dias e mostra o total a recuperar e um bloco de **Prioridade** só com as parcelas mais atrasadas.
+- **banco.py**: a régua de cobrança com banco de dados SQLite. Cada parcela vira uma linha da tabela `parcelas` (o dinheiro é guardado em centavos inteiros, sem erro de arredondamento) e continua salva depois que o programa fecha. A Prioridade é uma consulta com `WHERE`, e a quantidade e os totais saem de `COUNT` e `SUM`, sem laço no Python. O arquivo do banco (`verbo.db`) é criado ao lado do `banco.py` e não vai para o GitHub.
 - Entradas protegidas: o programa não quebra se o aluno digitar letras no valor, aceita vírgula ou ponto e repete a pergunta até receber um plano válido.
 - **exercicios/**: exercícios de fixação resolvidos (condições, laços, tratamento de erros e estrutura de programas), um arquivo por tema.
 
@@ -17,6 +18,7 @@ Trabalho desde 2023 no pós-vendas de uma edtech, lidando com cobrança, cancela
 
     python aluno.py
     python cobranca.py
+    python banco.py
 
 ## O que aprendi construindo
 
@@ -34,4 +36,8 @@ Trabalho desde 2023 no pós-vendas de uma edtech, lidando com cobrança, cancela
 - Acumuladores, contadores e filtros para gerar resumos (total geral, por plano e por prioridade)
 - Estrutura de um programa: o que vem antes, dentro e depois de um laço
 - Leitura de mensagens de erro e caça a bugs silenciosos
+- SQL com `sqlite3`: `CREATE TABLE`, `INSERT`, `SELECT`, filtro com `WHERE`, `COUNT` e `SUM`, correção de dados com `UPDATE` (sempre com `WHERE`) e `COALESCE` para total vazio
+- Consultas com `?` no lugar dos valores, que protege contra SQL injection
+- Dinheiro em centavos inteiros no banco, convertido para reais só na hora de mostrar
+- Caminho de arquivo com `pathlib`, para o programa funcionar de qualquer pasta
 - Versionamento com Git e publicação no GitHub, com `.gitignore` para não subir arquivos temporários
