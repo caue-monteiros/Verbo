@@ -49,6 +49,12 @@ linhas = conexao.execute("SELECT nome, valor_centavos, dias FROM parcelas").fetc
 for linha in linhas:
     print(linha)
 
+quantidade, total_centavos = conexao.execute(
+    "SELECT COUNT(*), SUM(valor_centavos) FROM parcelas"
+).fetchone()
+print(f"Parcelas cadastradas: {quantidade}")
+print(f"Total a recuperar: R$ {Decimal(total_centavos) / 100:.2f}")
+
 print(f"Prioridade (mais de {LIMITE_DIAS} dias):")
 prioridade = conexao.execute(
     "SELECT nome, valor_centavos, dias FROM parcelas WHERE dias > ?",
