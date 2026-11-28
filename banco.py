@@ -2,6 +2,8 @@ import sqlite3
 
 from decimal import Decimal, InvalidOperation
 
+LIMITE_DIAS = 30
+
 def ler_nome(pergunta):
     while True:
         nome = input(pergunta).strip()
@@ -45,6 +47,14 @@ while True:
 
 linhas = conexao.execute("SELECT nome, valor_centavos, dias FROM parcelas").fetchall()
 for linha in linhas:
+    print(linha)
+
+print(f"Prioridade (mais de {LIMITE_DIAS} dias):")
+prioridade = conexao.execute(
+    "SELECT nome, valor_centavos, dias FROM parcelas WHERE dias > ?",
+    (LIMITE_DIAS,)
+).fetchall()
+for linha in prioridade:
     print(linha)
 
 conexao.commit()
