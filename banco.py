@@ -52,7 +52,7 @@ for nome, centavos, dias in linhas:
     print(f"- {nome}: R$ {Decimal(centavos) / 100:.2f} ({dias} dias)")
 
 quantidade, total_centavos = conexao.execute(
-        "SELECT COUNT(*), COALESCE(SUM(valor_centavos), 0) FROM parcelas"
+    "SELECT COUNT(*), COALESCE(SUM(valor_centavos), 0) FROM parcelas"
 ).fetchone()
 print(f"Parcelas cadastradas: {quantidade}")
 print(f"Total a recuperar: R$ {Decimal(total_centavos) / 100:.2f}")
@@ -66,7 +66,7 @@ for nome, centavos, dias in prioridade:
     print(f"- {nome}: R$ {Decimal(centavos) / 100:.2f} ({dias} dias)")
 
 total_prioridade_centavos = conexao.execute(
-        "SELECT COALESCE(SUM(valor_centavos), 0) FROM parcelas WHERE dias > ?",
+    "SELECT COALESCE(SUM(valor_centavos), 0) FROM parcelas WHERE dias > ?",
     (LIMITE_DIAS,)
 ).fetchone()[0]
 print(f"Total prioridade: R$ {Decimal(total_prioridade_centavos) / 100:.2f}")
