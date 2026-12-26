@@ -11,6 +11,17 @@ Trabalho desde 2023 no pós-vendas de uma edtech, lidando com cobrança, cancela
 - **aluno.py**: cadastra uma turma inteira. Para cada aluno, pergunta nome, plano, mensalidade e meses pagos, aplica 15% de desconto no plano anual e guarda tudo numa ficha. No fim, mostra quantos alunos foram cadastrados, o total da turma e o total separado por plano (anual e mensal). O código é organizado em funções: `cadastrar_turma()` faz o cadastro e devolve a turma, e `mostrar_resumo(turma)` recebe a turma e mostra o resumo.
 - **cobranca.py**: régua de cobrança. Cadastra parcelas em atraso (aluno, valor e dias de atraso), aplica multa de 2% nas parcelas com mais de 30 dias e mostra o total a recuperar e um bloco de **Prioridade** só com as parcelas mais atrasadas.
 - **banco.py**: a régua de cobrança com banco de dados SQLite. Cada parcela vira uma linha da tabela `parcelas` (o dinheiro é guardado em centavos inteiros, sem erro de arredondamento) e continua salva depois que o programa fecha. A Prioridade é uma consulta com `WHERE`, e a quantidade e os totais saem de `COUNT` e `SUM`, sem laço no Python. O arquivo do banco (`verbo.db`) é criado ao lado do `banco.py` e não vai para o GitHub.
+- **regua.py**: automação da cobrança. Calcula o atraso a partir da data de vencimento, classifica cada parcela em aberto, aplica a multa e gera a fila do dia, a mensagem de cada aluno e um relatório CSV na pasta `saida/`. Nenhuma mensagem é enviada: elas só aparecem na tela.
+
+  | Atraso | Faixa | Ação |
+  |---|---|---|
+  | 1 a 5 dias | lembrete | lembrete gentil |
+  | 6 a 30 dias | cobranca | cobrança com link de pagamento (fictício) |
+  | 31 a 60 dias | prioridade | contato direto e negociação, com multa de 2% |
+  | mais de 60 dias | risco | risco de cancelamento, com multa de 2% |
+
+- **conexao.py** e **carga.py**: o primeiro abre o banco `cobranca.db` e cria as tabelas `alunos` e `parcelas`; o segundo recria o banco com dados fictícios e vencimentos relativos a hoje, para sempre haver parcelas em todas as faixas.
+- **test_regua.py**: testes automáticos das bordas de cada faixa, da multa, das regras do banco e do CSV.
 - Entradas protegidas: o programa não quebra se o aluno digitar letras no valor, aceita vírgula ou ponto e repete a pergunta até receber um plano válido.
 - **exercicios/**: exercícios de fixação resolvidos (condições, laços, tratamento de erros e estrutura de programas), um arquivo por tema.
 
@@ -19,6 +30,15 @@ Trabalho desde 2023 no pós-vendas de uma edtech, lidando com cobrança, cancela
     python aluno.py
     python cobranca.py
     python banco.py
+
+Automação da cobrança (o `carga.py` apaga e recria o `cobranca.db`):
+
+    python carga.py
+    python regua.py
+
+Testes:
+
+    python -m unittest
 
 ## O que aprendi construindo
 
@@ -40,4 +60,7 @@ Trabalho desde 2023 no pós-vendas de uma edtech, lidando com cobrança, cancela
 - Consultas com `?` no lugar dos valores, que protege contra SQL injection
 - Dinheiro em centavos inteiros no banco, convertido para reais só na hora de mostrar
 - Caminho de arquivo com `pathlib`, para o programa funcionar de qualquer pasta
+- Duas tabelas ligadas por chave estrangeira, com `CHECK` para o banco recusar dados inválidos
+- Atraso calculado no SQL a partir do vencimento e classificação com `CASE WHEN`
+- Testes automáticos com `unittest`, principalmente nas bordas das regras
 - Versionamento com Git e publicação no GitHub, com `.gitignore` para não subir arquivos temporários
