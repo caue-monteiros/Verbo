@@ -6,6 +6,18 @@ A Verbo é uma escola de idiomas online fictícia que criei para praticar. Ela i
 
 Trabalho desde 2023 no pós-vendas de uma edtech, lidando com cobrança, cancelamentos e negociação com alunos. Estou migrando para tecnologia, e aqui construo, passo a passo, ferramentas que resolvem problemas reais de uma operação como essa: dados entrando, regras de negócio aplicadas, resultados que dá para medir.
 
+## Resultado: tempo economizado
+
+Preparar a cobrança de uma parcela na mão (conferir o atraso, calcular a multa e escrever a mensagem) leva uns 10 minutos, pela minha experiência no pós-vendas. A régua faz a mesma preparação assim:
+
+| Parcelas na fila | Na mão (estimativa) | Automação (medido) |
+|---|---|---|
+| 7 | 1h10 | menos de 1 segundo |
+| 100 | 16h40 | menos de 1 segundo |
+| 1000 | 166h40 | menos de 1 segundo |
+
+O tempo na mão é uma estimativa, não uma cronometragem. A conta cobre só a preparação: enviar a mensagem, revisar os casos e negociar continuam com uma pessoa. Para repetir a medição: `python medicao.py`.
+
 ## O que já funciona
 
 - **aluno.py**: cadastra uma turma inteira. Para cada aluno, pergunta nome, plano, mensalidade e meses pagos, aplica 15% de desconto no plano anual e guarda tudo numa ficha. No fim, mostra quantos alunos foram cadastrados, o total da turma e o total separado por plano (anual e mensal). O código é organizado em funções: `cadastrar_turma()` faz o cadastro e devolve a turma, e `mostrar_resumo(turma)` recebe a turma e mostra o resumo.
