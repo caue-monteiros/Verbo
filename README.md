@@ -21,6 +21,7 @@ Trabalho desde 2023 no pós-vendas de uma edtech, lidando com cobrança, cancela
   | mais de 60 dias | risco | risco de cancelamento, com multa de 2% |
 
 - **conexao.py** e **carga.py**: o primeiro abre o banco `cobranca.db` e cria as tabelas `alunos` e `parcelas`; o segundo recria o banco com dados fictícios e vencimentos relativos a hoje, para sempre haver parcelas em todas as faixas.
+- **rotina.py**: roda a régua sem ninguém olhando. Gera o CSV do dia e anota cada execução em `saida/rotina.log` (sucesso ou erro, quantidade e duração), sem dados de alunos.
 - **test_regua.py**: testes automáticos das bordas de cada faixa, da multa, das regras do banco e do CSV.
 - Entradas protegidas: o programa não quebra se o aluno digitar letras no valor, aceita vírgula ou ponto e repete a pergunta até receber um plano válido.
 - **exercicios/**: exercícios de fixação resolvidos (condições, laços, tratamento de erros e estrutura de programas), um arquivo por tema.
@@ -35,6 +36,16 @@ Automação da cobrança (o `carga.py` apaga e recria o `cobranca.db`):
 
     python carga.py
     python regua.py
+
+Rotina diária, que no meu computador roda às 9h pelo Agendador de Tarefas do Windows (tarefa `Verbo - regua diaria`):
+
+    python rotina.py
+
+Para pausar, religar ou apagar a tarefa, no PowerShell:
+
+    Disable-ScheduledTask -TaskName "Verbo - regua diaria"
+    Enable-ScheduledTask -TaskName "Verbo - regua diaria"
+    Unregister-ScheduledTask -TaskName "Verbo - regua diaria"
 
 Testes:
 
