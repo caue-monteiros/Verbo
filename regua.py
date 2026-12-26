@@ -7,7 +7,7 @@ import csv
 from datetime import date
 from pathlib import Path
 
-from conexao import abrir_conexao, criar_tabelas
+from conexao import CAMINHO_BANCO, abrir_leitura
 
 PASTA_SAIDA = Path(__file__).parent / "saida"
 LIMITE_DIAS_MULTA = 30
@@ -51,6 +51,13 @@ def calcular_multa(valor_centavos, atraso):
 
 def formatar_centavos(centavos):
     return f"{centavos // 100},{centavos % 100:02d}"
+
+
+def proteger_celula(texto):
+    # O Excel executa texto que comeca com estes sinais; o apostrofo faz virar texto comum.
+    if texto.startswith(("=", "+", "-", "@", "\t", "\r")):
+        return "'" + texto
+    return texto
 
 
 def buscar_fila(conexao):
@@ -102,7 +109,7 @@ def salvar_csv(fila, pasta=PASTA_SAIDA):
                            "faixa", "valor", "multa", "total"])
         for item in fila:
             escritor.writerow([
-                item["parcela_id"], item["nome"], item["plano"], item["vencimento"],
+                item["parcela_id"], proteger_celula(item["nome"]), item["plano"], item["vencimento"],
                 item["atraso"], item["faixa"], formatar_centavos(item["valor"]),
                 formatar_centavos(item["multa"]), formatar_centavos(item["total"]),
             ])
@@ -119,8 +126,9 @@ def mostrar_fila(fila):
 
 
 if __name__ == "__main__":
-    conexao = abrir_conexao()
-    criar_tabelas(conexao)
+    if not CAMINHO_BANCO.exists():
+        raise SystemExit("Rode primeiro: python carga.py")
+    conexao = abrir_leitura()
     fila = buscar_fila(conexao)
     conexao.close()
 

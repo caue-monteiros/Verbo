@@ -34,7 +34,9 @@ O tempo na mão é uma estimativa, não uma cronometragem. A conta cobre só a p
 
 - **conexao.py** e **carga.py**: o primeiro abre o banco `cobranca.db` e cria as tabelas `alunos` e `parcelas`; o segundo recria o banco com dados fictícios e vencimentos relativos a hoje, para sempre haver parcelas em todas as faixas.
 - **rotina.py**: roda a régua sem ninguém olhando. Gera o CSV do dia e anota cada execução em `saida/rotina.log` (sucesso ou erro, quantidade e duração), sem dados de alunos.
-- **test_regua.py**: testes automáticos das bordas de cada faixa, da multa, das regras do banco e do CSV.
+- **historico.py** e **painel.py** (painel em construção): o primeiro gera 12 meses fictícios de parcelas de 100 alunos, num banco separado (`historico.db`); o segundo exporta os CSVs para o Power BI, sem nome nem e-mail, e mostra a receita por mês e a inadimplência por plano. As taxas de atraso são inventadas por mim no `historico.py`, então a diferença entre os planos não é uma descoberta.
+- **test_regua.py** e **test_painel.py**: testes automáticos das bordas de cada faixa, da multa, das regras do banco e dos CSVs.
+- **test_seguranca.py**: testes das proteções descritas em [Segurança e privacidade](#segurança-e-privacidade).
 - Entradas protegidas: o programa não quebra se o aluno digitar letras no valor, aceita vírgula ou ponto e repete a pergunta até receber um plano válido.
 - **exercicios/**: exercícios de fixação resolvidos (condições, laços, tratamento de erros e estrutura de programas), um arquivo por tema.
 
@@ -59,9 +61,27 @@ Para pausar, religar ou apagar a tarefa, no PowerShell:
     Enable-ScheduledTask -TaskName "Verbo - regua diaria"
     Unregister-ScheduledTask -TaskName "Verbo - regua diaria"
 
+Dados do painel (o `historico.py` apaga e recria o `historico.db`):
+
+    python historico.py
+    python painel.py
+
 Testes:
 
     python -m unittest
+
+## Segurança e privacidade
+
+- **Só dados fictícios**, com e-mails no domínio reservado `verbo.test`. Os CSVs do painel não levam nome nem e-mail.
+- **SQL injection**: valores sempre com `?`, nunca montados no texto do SQL.
+- **Menor privilégio**: a régua, a rotina e o painel abrem o banco só para leitura, e a tarefa agendada roda sem permissão de administrador.
+- **Fórmulas no CSV**: nome que comece com `=`, `+`, `-` ou `@` vira texto comum, para o Excel não executar.
+- **Descarte**: a rotina apaga as filas com mais de 30 dias, porque elas têm nomes. O log não guarda dados de alunos.
+- **Trava de commit**: um hook do Git recusa bancos, relatórios, `.env`, senhas, tokens e e-mails fora do `verbo.test`. Ele ajuda, mas não reconhece todo tipo de segredo. Para ligar em cada cópia do repositório:
+
+      git config core.hooksPath .githooks
+
+- **Sem bibliotecas externas**: só a biblioteca padrão do Python, então não há dependência de terceiros para vigiar.
 
 ## O que aprendi construindo
 

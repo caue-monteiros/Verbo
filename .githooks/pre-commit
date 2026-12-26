@@ -1,0 +1,32 @@
+#!/bin/sh
+# Trava de seguranca: recusa commit com dados gerados, segredos ou e-mail real.
+# Ligar uma vez por copia do repositorio: git config core.hooksPath .githooks
+
+falhou=0
+
+arquivos=$(git diff --cached --name-only --diff-filter=ACMR |
+    grep -iE '(\.(db|sqlite3?|csv|log|pem|key)|(^|/)\.env(\..*)?)$|^saida/')
+if [ -n "$arquivos" ]; then
+    echo "BLOQUEADO: arquivo que nao pode ir para o GitHub:"
+    echo "$arquivos"
+    falhou=1
+fi
+
+novas=$(git diff --cached -U0 --no-color --diff-filter=ACMR | grep '^+' | grep -v '^+++')
+
+# Mostra so a quantidade, para o segredo nao aparecer na tela.
+segredos=$(printf '%s\n' "$novas" | grep -ciE \
+    "gh[pousr]_[a-z0-9]{20}|github_pat_[a-z0-9_]{20}|AKIA[0-9A-Z]{16}|sk-[a-z0-9_-]{20}|BEGIN [A-Z ]*PRIVATE KEY|(senha|password|token|secret|api_?key)[a-z_]*[\"']? *[=:] *[\"'][^\"']{6,}")
+if [ "$segredos" -gt 0 ]; then
+    echo "BLOQUEADO: $segredos linha(s) parecem ter senha, token ou chave. Use o .env."
+    falhou=1
+fi
+
+emails=$(printf '%s\n' "$novas" | grep -oiE '[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}' |
+    grep -viE '@(verbo\.test|([a-z0-9-]+\.)*noreply\.github\.com)$' | wc -l)
+if [ "$emails" -gt 0 ]; then
+    echo "BLOQUEADO: $emails e-mail(s) fora do dominio ficticio verbo.test."
+    falhou=1
+fi
+
+exit $falhou

@@ -5,10 +5,16 @@ from pathlib import Path
 CAMINHO_BANCO = Path(__file__).parent / "cobranca.db"
 
 
-def abrir_conexao():
-    conexao = sqlite3.connect(CAMINHO_BANCO)
+def abrir_conexao(caminho=CAMINHO_BANCO):
+    conexao = sqlite3.connect(caminho)
     # O SQLite so confere a chave estrangeira se isto for ligado em toda conexao.
     conexao.execute("PRAGMA foreign_keys = ON")
+    return conexao
+
+
+def abrir_leitura(caminho=CAMINHO_BANCO):
+    # Menor privilegio: quem so consulta nao consegue gravar nem criar banco vazio.
+    conexao = sqlite3.connect(f"{Path(caminho).resolve().as_uri()}?mode=ro", uri=True)
     return conexao
 
 

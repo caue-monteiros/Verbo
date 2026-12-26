@@ -1,4 +1,18 @@
+# Python
 __pycache__/
+.venv/
+venv/
+
+# Dados gerados: bancos, relatorios e logs nunca sobem
 *.db
+*.db-journal
+*.sqlite*
+*.csv
+*.log
 saida/
+
+# Segredos
 .env
+.env.*
+*.pem
+*.key
