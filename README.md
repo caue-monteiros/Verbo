@@ -1,14 +1,16 @@
-# Verbo
+# Verbo: cobrança automática para uma escola de idiomas
 
-A Verbo é uma escola de idiomas online fictícia que criei para praticar. Ela imita a operação de uma edtech de verdade: planos, mensalidades, descontos e cobrança, sem usar dados reais de nenhuma empresa.
+Sistema que calcula quem está em atraso, aplica a multa, escreve a mensagem de cada aluno e mostra a inadimplência num painel. Roda sozinho todo dia.
 
-## Por que este repositório existe
+A Verbo é uma escola online **fictícia**. As regras vêm da minha experiência no pós-vendas de uma edtech, onde trabalho desde 2023 com cobrança, cancelamentos e negociação. Nenhum dado real de aluno ou empresa entra aqui.
 
-Trabalho desde 2023 no pós-vendas de uma edtech, lidando com cobrança, cancelamentos e negociação com alunos. Estou migrando para tecnologia, e aqui construo, passo a passo, ferramentas que resolvem problemas reais de uma operação como essa: dados entrando, regras de negócio aplicadas, resultados que dá para medir.
+**Python · SQL (SQLite) · Power BI · Git**
 
-## Resultado: tempo economizado
+![Painel no Power BI com receita por mês, inadimplência por plano e valor em atraso por faixa](imagens/painel.jpg)
 
-Preparar a cobrança de uma parcela na mão (conferir o atraso, calcular a multa e escrever a mensagem) leva uns 10 minutos, pela minha experiência no pós-vendas. A régua faz a mesma preparação assim:
+## Resultado
+
+Preparar a cobrança de uma parcela na mão (conferir o atraso, calcular a multa e escrever a mensagem) leva uns 10 minutos.
 
 | Parcelas na fila | Na mão (estimativa) | Automação (medido) |
 |---|---|---|
@@ -16,104 +18,97 @@ Preparar a cobrança de uma parcela na mão (conferir o atraso, calcular a multa
 | 100 | 16h40 | menos de 1 segundo |
 | 1000 | 166h40 | menos de 1 segundo |
 
-O tempo na mão é uma estimativa, não uma cronometragem. A conta cobre só a preparação: enviar a mensagem, revisar os casos e negociar continuam com uma pessoa. Para repetir a medição: `python medicao.py`.
+O tempo na mão é uma estimativa minha, não uma cronometragem. A conta cobre só a preparação: enviar, revisar e negociar continuam com uma pessoa. Para repetir a medição: `python medicao.py`.
 
-## Painel
+## Como funciona
 
-![Painel no Power BI com receita por mês, inadimplência por plano e valor em atraso por faixa](imagens/painel.jpg)
+```mermaid
+flowchart LR
+    A[(cobranca.db)] --> B[Régua diária]
+    B --> C[Fila do dia em CSV]
+    B --> D[Mensagens na tela]
+    E[(historico.db)] --> F[Exportação sem nome nem e-mail]
+    F --> G[Painel no Power BI]
+```
 
-Os dados são fictícios. A inadimplência é o valor vencido e não pago, dividido por tudo o que já venceu.
+A régua classifica cada parcela em aberto pelo atraso, calculado a partir do vencimento:
 
-## O que já funciona
+| Atraso | Faixa | Ação | Multa |
+|---|---|---|---|
+| 1 a 5 dias | lembrete | lembrete gentil | não |
+| 6 a 30 dias | cobrança | link de pagamento (fictício) | não |
+| 31 a 60 dias | prioridade | contato direto e negociação | 2% |
+| mais de 60 dias | risco | risco de cancelamento | 2% |
 
-- **aluno.py**: cadastra uma turma inteira. Para cada aluno, pergunta nome, plano, mensalidade e meses pagos, aplica 15% de desconto no plano anual e guarda tudo numa ficha. No fim, mostra quantos alunos foram cadastrados, o total da turma e o total separado por plano (anual e mensal). O código é organizado em funções: `cadastrar_turma()` faz o cadastro e devolve a turma, e `mostrar_resumo(turma)` recebe a turma e mostra o resumo.
-- **cobranca.py**: régua de cobrança. Cadastra parcelas em atraso (aluno, valor e dias de atraso), aplica multa de 2% nas parcelas com mais de 30 dias e mostra o total a recuperar e um bloco de **Prioridade** só com as parcelas mais atrasadas.
-- **banco.py**: a régua de cobrança com banco de dados SQLite. Cada parcela vira uma linha da tabela `parcelas` (o dinheiro é guardado em centavos inteiros, sem erro de arredondamento) e continua salva depois que o programa fecha. A Prioridade é uma consulta com `WHERE`, e a quantidade e os totais saem de `COUNT` e `SUM`, sem laço no Python. O arquivo do banco (`verbo.db`) é criado ao lado do `banco.py` e não vai para o GitHub.
-- **regua.py**: automação da cobrança. Calcula o atraso a partir da data de vencimento, classifica cada parcela em aberto, aplica a multa e gera a fila do dia, a mensagem de cada aluno e um relatório CSV na pasta `saida/`. Nenhuma mensagem é enviada: elas só aparecem na tela.
+Nenhuma mensagem é enviada: o sistema prepara, e uma pessoa decide.
 
-  | Atraso | Faixa | Ação |
-  |---|---|---|
-  | 1 a 5 dias | lembrete | lembrete gentil |
-  | 6 a 30 dias | cobranca | cobrança com link de pagamento (fictício) |
-  | 31 a 60 dias | prioridade | contato direto e negociação, com multa de 2% |
-  | mais de 60 dias | risco | risco de cancelamento, com multa de 2% |
+No painel, a inadimplência é o valor vencido e não pago, dividido por tudo o que já venceu. A diferença entre os planos foi definida por mim ao gerar os dados, então não é uma descoberta sobre alunos reais.
 
-- **conexao.py** e **carga.py**: o primeiro abre o banco `cobranca.db` e cria as tabelas `alunos` e `parcelas`; o segundo recria o banco com dados fictícios e vencimentos relativos a hoje, para sempre haver parcelas em todas as faixas.
-- **rotina.py**: roda a régua sem ninguém olhando. Gera o CSV do dia e anota cada execução em `saida/rotina.log` (sucesso ou erro, quantidade e duração), sem dados de alunos.
-- **historico.py** e **painel.py**: o primeiro gera 12 meses fictícios de parcelas de 100 alunos, num banco separado (`historico.db`); o segundo exporta os CSVs para o Power BI, sem nome nem e-mail, e mostra a receita por mês e a inadimplência por plano. As taxas de atraso são inventadas por mim no `historico.py`, então a diferença entre os planos não é uma descoberta.
-- **powerbi/**: o painel, salvo como projeto do Power BI (PBIP, em arquivos de texto, para o Git mostrar cada mudança). Os dados não vão junto: cada pessoa gera os seus.
-- **test_regua.py** e **test_painel.py**: testes automáticos das bordas de cada faixa, da multa, das regras do banco e dos CSVs.
-- **test_seguranca.py**: testes das proteções descritas em [Segurança e privacidade](#segurança-e-privacidade).
-- Entradas protegidas: o programa não quebra se o aluno digitar letras no valor, aceita vírgula ou ponto e repete a pergunta até receber um plano válido.
-- **exercicios/**: exercícios de fixação resolvidos (condições, laços, tratamento de erros e estrutura de programas), um arquivo por tema.
+## Decisões técnicas
+
+- **Vencimento no lugar de dias de atraso.** Um número de dias digitado à mão fica errado no dia seguinte. A data não.
+- **Dinheiro em centavos inteiros**, com arredondamento explícito, para não perder centavos com número decimal.
+- **O banco recusa dado inválido.** Data que não existe, valor zero ou parcela sem aluno param na entrada, em vez de sumir da régua sem aviso.
+- **Bordas testadas.** Os 18 testes automáticos cobrem 0, 1, 5, 6, 30, 31, 60 e 61 dias, a multa, os CSVs e as proteções de segurança.
+- **Números do painel conferidos** contra o cálculo em Python.
+
+## Segurança e privacidade
+
+- Só dados fictícios, com e-mails no domínio reservado `verbo.test`. O painel não recebe nome nem e-mail.
+- A régua e o painel abrem o banco só para leitura, e a tarefa diária roda sem permissão de administrador.
+- Valores entram no SQL sempre com `?`, contra SQL injection, e nomes não viram fórmula ao abrir o CSV no Excel.
+- As filas, que têm nomes, são apagadas depois de 30 dias. O log não guarda dados de alunos.
+- Uma trava de commit recusa bancos, relatórios, `.env`, senhas, tokens e e-mails fora do `verbo.test`. Ela ajuda, mas não reconhece todo tipo de segredo.
 
 ## Como rodar
 
-    python aluno.py
-    python cobranca.py
-    python banco.py
+Precisa só do Python 3, sem instalar bibliotecas.
 
-Automação da cobrança (o `carga.py` apaga e recria o `cobranca.db`):
+    python carga.py       # cria o banco com dados fictícios (apaga o anterior)
+    python regua.py       # mostra a fila do dia e salva o CSV em saida/
+    python -m unittest    # roda os testes
 
-    python carga.py
-    python regua.py
+Para o painel, com o Power BI Desktop instalado:
 
-Rotina diária, que no meu computador roda às 9h pelo Agendador de Tarefas do Windows (tarefa `Verbo - regua diaria`):
+    python historico.py   # gera 12 meses fictícios (apaga os anteriores)
+    python painel.py      # exporta os CSVs e mostra os números para conferir
 
-    python rotina.py
+Depois, abra `powerbi/Verbo.pbip` e clique em **Atualizar**.
 
-Para pausar, religar ou apagar a tarefa, no PowerShell:
+<details>
+<summary>Rodar todo dia no Windows e ligar a trava de commit</summary>
+
+O `rotina.py` gera o CSV e anota cada execução em `saida/rotina.log`. No meu computador, o Agendador de Tarefas roda esse arquivo às 9h, na tarefa `Verbo - regua diaria`. Para pausar, religar ou apagar, no PowerShell:
 
     Disable-ScheduledTask -TaskName "Verbo - regua diaria"
     Enable-ScheduledTask -TaskName "Verbo - regua diaria"
     Unregister-ScheduledTask -TaskName "Verbo - regua diaria"
 
-Dados do painel (o `historico.py` apaga e recria o `historico.db`):
+Para ligar a trava de commit numa cópia nova do repositório:
 
-    python historico.py
-    python painel.py
+    git config core.hooksPath .githooks
 
-Depois, abra `powerbi/Verbo.pbip` no Power BI Desktop e clique em **Atualizar**. O `painel.py` já grava no projeto a pasta dos CSVs, num arquivo que fica fora do Git.
+</details>
 
-Testes:
+## Arquivos
 
-    python -m unittest
+| Arquivo | O que faz |
+|---|---|
+| [regua.py](regua.py) | consulta SQL da régua, multa, mensagens e CSV |
+| [rotina.py](rotina.py) | execução diária, com log e descarte de filas antigas |
+| [conexao.py](conexao.py) e [carga.py](carga.py) | banco, tabelas e dados fictícios da régua |
+| [historico.py](historico.py) e [painel.py](painel.py) | 12 meses fictícios e exportação para o painel |
+| [powerbi/](powerbi) | painel em formato de projeto, com cada mudança visível no Git |
+| [medicao.py](medicao.py) | comparação de tempo |
+| `test_*.py` | testes automáticos |
 
-## Segurança e privacidade
+## Como o projeto cresceu
 
-- **Só dados fictícios**, com e-mails no domínio reservado `verbo.test`. Os CSVs do painel não levam nome nem e-mail.
-- **SQL injection**: valores sempre com `?`, nunca montados no texto do SQL.
-- **Menor privilégio**: a régua, a rotina e o painel abrem o banco só para leitura, e a tarefa agendada roda sem permissão de administrador.
-- **Fórmulas no CSV**: nome que comece com `=`, `+`, `-` ou `@` vira texto comum, para o Excel não executar.
-- **Descarte**: a rotina apaga as filas com mais de 30 dias, porque elas têm nomes. O log não guarda dados de alunos.
-- **Trava de commit**: um hook do Git recusa bancos, relatórios, `.env`, senhas, tokens e e-mails fora do `verbo.test`. Ele ajuda, mas não reconhece todo tipo de segredo. Para ligar em cada cópia do repositório:
+Comecei como iniciante em programação e deixei as primeiras versões no repositório, porque elas mostram o caminho:
 
-      git config core.hooksPath .githooks
+1. [aluno.py](aluno.py): cadastro de turma, com funções, listas e dicionários.
+2. [cobranca.py](cobranca.py): a primeira régua, com `Decimal` para dinheiro.
+3. [banco.py](banco.py): a mesma régua com SQL, usando `INSERT`, `SELECT`, `WHERE`, `COUNT` e `SUM`.
+4. A automação e o painel descritos acima, construídos com ajuda de IA (Claude): eu defini as regras de negócio e aprovei cada etapa.
 
-- **Sem bibliotecas externas**: só a biblioteca padrão do Python, então não há dependência de terceiros para vigiar.
-
-## O que aprendi construindo
-
-- Variáveis e tipos de dado (texto, número inteiro e número decimal)
-- Entrada de dados com `input()` e conversão de tipos com `int()` e `float()`
-- Regras de negócio com `if`
-- Padronização de texto com `.strip()` e `.lower()`
-- Arredondamento de valores em dinheiro com `round()`
-- Dinheiro com `Decimal` (sem os erros de arredondamento do `float`) e arredondamento de centavos com `quantize`
-- Constantes com nome (`LIMITE_DIAS`, `PERCENTUAL_MULTA`) no lugar de números soltos no código
-- Laços com `while` e `for`, validação de entrada com `try/except`
-- Funções com parâmetros e `return`, para não repetir código
-- Organização do programa em funções (uma que devolve dados, outra que recebe e mostra), com o programa principal no fim do arquivo
-- Listas e dicionários: cada aluno vira uma ficha, e a turma é uma lista de fichas
-- Acumuladores, contadores e filtros para gerar resumos (total geral, por plano e por prioridade)
-- Estrutura de um programa: o que vem antes, dentro e depois de um laço
-- Leitura de mensagens de erro e caça a bugs silenciosos
-- SQL com `sqlite3`: `CREATE TABLE`, `INSERT`, `SELECT`, filtro com `WHERE`, `COUNT` e `SUM`, correção de dados com `UPDATE` (sempre com `WHERE`) e `COALESCE` para total vazio
-- Consultas com `?` no lugar dos valores, que protege contra SQL injection
-- Dinheiro em centavos inteiros no banco, convertido para reais só na hora de mostrar
-- Caminho de arquivo com `pathlib`, para o programa funcionar de qualquer pasta
-- Duas tabelas ligadas por chave estrangeira, com `CHECK` para o banco recusar dados inválidos
-- Atraso calculado no SQL a partir do vencimento e classificação com `CASE WHEN`
-- Testes automáticos com `unittest`, principalmente nas bordas das regras
-- Modelo de dados no Power BI: tabelas ligadas, calendário e medidas em DAX, com os números conferidos contra o Python
-- Versionamento com Git e publicação no GitHub, com `.gitignore` para não subir arquivos temporários
+Os exercícios que fiz para fixar cada conceito estão em [exercicios/](exercicios).
