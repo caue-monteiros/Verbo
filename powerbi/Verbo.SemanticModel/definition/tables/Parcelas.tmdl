@@ -1,0 +1,120 @@
+table Parcelas
+	lineageTag: a2cb6335-739f-4f83-aa17-57d4d6de80fd
+
+	/// Valor pago, com multa, pelo mes do pagamento.
+	measure 'Receita recebida' = SUM(Parcelas[valor_pago])
+		formatString: "R$"\ #,##0.00
+		lineageTag: d5414be6-9e8b-4b06-ae9a-95a93526fedb
+
+	/// Parcelas vencidas e nao pagas, sem multa.
+	measure 'Valor em atraso' = CALCULATE(SUM(Parcelas[valor]), Parcelas[situacao] = "atrasada")
+		formatString: "R$"\ #,##0.00
+		lineageTag: 7013fa45-5514-4bee-a204-228ee3709288
+
+	/// Tudo o que ja venceu, pago ou nao, sem multa.
+	measure 'Valor vencido' = CALCULATE(SUM(Parcelas[valor]), Parcelas[vencida] = "sim")
+		formatString: "R$"\ #,##0.00
+		lineageTag: 031a1791-9063-4ca6-9712-fdda83ee2e9c
+
+	/// Valor em atraso dividido pelo valor vencido.
+	measure Inadimplencia = DIVIDE([Valor em atraso], [Valor vencido])
+		formatString: 0.0%
+		lineageTag: 7aa40628-4d61-4e81-8046-49c03e8e50a5
+
+	/// Quantidade de parcelas vencidas e nao pagas.
+	measure 'Parcelas em atraso' = CALCULATE(COUNTROWS(Parcelas), Parcelas[situacao] = "atrasada")
+		formatString: 0
+		lineageTag: 7d698300-1602-49b9-9946-15b775f0aed2
+
+	column parcela_id
+		dataType: int64
+		isKey
+		lineageTag: fc5067e5-8c2e-4859-9648-1f10ebd6efaf
+		summarizeBy: none
+		sourceColumn: parcela_id
+
+	column aluno_id
+		dataType: int64
+		isHidden
+		lineageTag: 544eca11-4b84-42b6-bf64-463de1346707
+		summarizeBy: none
+		sourceColumn: aluno_id
+
+	column vencimento
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: fb75a2e9-6b23-41c9-b1ac-99a4aa5ec964
+		summarizeBy: none
+		sourceColumn: vencimento
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column valor
+		dataType: decimal
+		formatString: "R$"\ #,##0.00
+		lineageTag: 3f26ff54-95a7-451d-90e4-cf5d84245b46
+		summarizeBy: sum
+		sourceColumn: valor
+
+	column situacao
+		dataType: string
+		lineageTag: fb3f8a3c-9e8b-43b5-803b-8e1823d30b79
+		summarizeBy: none
+		sourceColumn: situacao
+
+	column vencida
+		dataType: string
+		lineageTag: 518a2036-d25b-42d3-ab12-4a06fe7d89d9
+		summarizeBy: none
+		sourceColumn: vencida
+
+	column data_pagamento
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: c36c7245-77ea-42fa-ae1d-c05e1cb5aef7
+		summarizeBy: none
+		sourceColumn: data_pagamento
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column valor_pago
+		dataType: decimal
+		formatString: "R$"\ #,##0.00
+		lineageTag: c31c8604-9b93-4b8f-a8ad-18a9e0ea8878
+		summarizeBy: sum
+		sourceColumn: valor_pago
+
+	column atraso
+		dataType: int64
+		lineageTag: 71b8de63-272d-4565-9e41-61a559f92d73
+		summarizeBy: none
+		sourceColumn: atraso
+
+	column faixa
+		dataType: string
+		lineageTag: 7245b0ae-7d0e-4e4f-9c68-d70113a61764
+		summarizeBy: none
+		sourceColumn: faixa
+		sortByColumn: ordem_faixa
+
+	column ordem_faixa
+		dataType: int64
+		isHidden
+		lineageTag: 70b0e61a-a27c-4881-9f8f-27e256057272
+		summarizeBy: none
+		sourceColumn: ordem_faixa
+
+	partition Parcelas = m
+		mode: import
+		source =
+				let
+					Fonte = Csv.Document(File.Contents(PastaPainel & "\parcelas.csv"), [Delimiter = ";", Encoding = 65001]),
+					Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+					Vazios = Table.ReplaceValue(Cabecalho, "", null, Replacer.ReplaceValue, {"data_pagamento", "valor_pago", "atraso", "faixa"}),
+					Tipos = Table.TransformColumnTypes(Vazios, {{"parcela_id", Int64.Type}, {"aluno_id", Int64.Type}, {"vencimento", type date}, {"valor", Currency.Type}, {"situacao", type text}, {"vencida", type text}, {"data_pagamento", type date}, {"valor_pago", Currency.Type}, {"atraso", Int64.Type}, {"faixa", type text}}, "pt-BR"),
+					Ordem = Table.AddColumn(Tipos, "ordem_faixa", each if [faixa] = "lembrete" then 1 else if [faixa] = "cobranca" then 2 else if [faixa] = "prioridade" then 3 else if [faixa] = "risco" then 4 else null, Int64.Type)
+				in
+					Ordem
+
+	annotation PBI_ResultType = Table
+

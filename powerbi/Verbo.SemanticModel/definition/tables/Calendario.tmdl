@@ -1,0 +1,42 @@
+table Calendario
+	lineageTag: aa4847fb-652d-425b-94d5-cf6d762b6dfe
+	dataCategory: Time
+
+	column Data
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: a53e6b3c-748d-4f15-a071-1e62ab0b495e
+		summarizeBy: none
+		sourceColumn: Data
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Mes
+		dataType: string
+		lineageTag: 247d6587-dc23-4b97-86d8-54d94f92dc6f
+		summarizeBy: none
+		sourceColumn: Mes
+		sortByColumn: OrdemMes
+
+	column OrdemMes
+		dataType: int64
+		isHidden
+		lineageTag: 290ea5c2-1d7b-4a40-ae13-087f280e60fd
+		summarizeBy: none
+		sourceColumn: OrdemMes
+
+	partition Calendario = m
+		mode: import
+		source =
+				let
+					Datas = List.RemoveNulls(Table.Column(Parcelas, "data_pagamento")),
+					Inicio = Date.StartOfMonth(List.Min(Datas)),
+					Fim = Date.EndOfMonth(List.Max(Datas)),
+					Dias = List.Dates(Inicio, Duration.Days(Fim - Inicio) + 1, #duration(1, 0, 0, 0)),
+					Tabela = Table.FromList(Dias, Splitter.SplitByNothing(), type table [Data = date]),
+					Mes = Table.AddColumn(Tabela, "Mes", each Date.ToText([Data], [Format = "MMM/yy", Culture = "pt-BR"]), type text),
+					OrdemMes = Table.AddColumn(Mes, "OrdemMes", each Date.Year([Data]) * 100 + Date.Month([Data]), Int64.Type)
+				in
+					OrdemMes
+

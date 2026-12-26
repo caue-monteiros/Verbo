@@ -1,0 +1,8 @@
+relationship parcelas_alunos
+	fromColumn: Parcelas.aluno_id
+	toColumn: Alunos.aluno_id
+
+relationship parcelas_pagamento
+	fromColumn: Parcelas.data_pagamento
+	toColumn: Calendario.Data
+

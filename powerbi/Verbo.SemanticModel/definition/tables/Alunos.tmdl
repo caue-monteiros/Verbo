@@ -1,0 +1,26 @@
+table Alunos
+	lineageTag: acfb3907-41c3-4337-9198-be7e7779b5af
+
+	column aluno_id
+		dataType: int64
+		isKey
+		lineageTag: 4ac86b15-e793-4385-a16d-bfe998877dc3
+		summarizeBy: none
+		sourceColumn: aluno_id
+
+	column plano
+		dataType: string
+		lineageTag: dd10066b-4257-4ee1-a31c-1ca6fe15ef58
+		summarizeBy: none
+		sourceColumn: plano
+
+	partition Alunos = m
+		mode: import
+		source =
+				let
+					Fonte = Csv.Document(File.Contents(PastaPainel & "\alunos.csv"), [Delimiter = ";", Encoding = 65001]),
+					Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+					Tipos = Table.TransformColumnTypes(Cabecalho, {{"aluno_id", Int64.Type}, {"plano", type text}})
+				in
+					Tipos
+

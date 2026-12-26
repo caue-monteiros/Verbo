@@ -16,3 +16,8 @@ saida/
 .env.*
 *.pem
 *.key
+
+# Power BI: cache com dados, ajustes locais e caminho deste computador
+.pbi/
+*.pbix
+powerbi/Verbo.SemanticModel/definition/expressions.tmdl

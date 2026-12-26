@@ -18,6 +18,12 @@ Preparar a cobrança de uma parcela na mão (conferir o atraso, calcular a multa
 
 O tempo na mão é uma estimativa, não uma cronometragem. A conta cobre só a preparação: enviar a mensagem, revisar os casos e negociar continuam com uma pessoa. Para repetir a medição: `python medicao.py`.
 
+## Painel
+
+![Painel no Power BI com receita por mês, inadimplência por plano e valor em atraso por faixa](imagens/painel.jpg)
+
+Os dados são fictícios. A inadimplência é o valor vencido e não pago, dividido por tudo o que já venceu.
+
 ## O que já funciona
 
 - **aluno.py**: cadastra uma turma inteira. Para cada aluno, pergunta nome, plano, mensalidade e meses pagos, aplica 15% de desconto no plano anual e guarda tudo numa ficha. No fim, mostra quantos alunos foram cadastrados, o total da turma e o total separado por plano (anual e mensal). O código é organizado em funções: `cadastrar_turma()` faz o cadastro e devolve a turma, e `mostrar_resumo(turma)` recebe a turma e mostra o resumo.
@@ -34,7 +40,8 @@ O tempo na mão é uma estimativa, não uma cronometragem. A conta cobre só a p
 
 - **conexao.py** e **carga.py**: o primeiro abre o banco `cobranca.db` e cria as tabelas `alunos` e `parcelas`; o segundo recria o banco com dados fictícios e vencimentos relativos a hoje, para sempre haver parcelas em todas as faixas.
 - **rotina.py**: roda a régua sem ninguém olhando. Gera o CSV do dia e anota cada execução em `saida/rotina.log` (sucesso ou erro, quantidade e duração), sem dados de alunos.
-- **historico.py** e **painel.py** (painel em construção): o primeiro gera 12 meses fictícios de parcelas de 100 alunos, num banco separado (`historico.db`); o segundo exporta os CSVs para o Power BI, sem nome nem e-mail, e mostra a receita por mês e a inadimplência por plano. As taxas de atraso são inventadas por mim no `historico.py`, então a diferença entre os planos não é uma descoberta.
+- **historico.py** e **painel.py**: o primeiro gera 12 meses fictícios de parcelas de 100 alunos, num banco separado (`historico.db`); o segundo exporta os CSVs para o Power BI, sem nome nem e-mail, e mostra a receita por mês e a inadimplência por plano. As taxas de atraso são inventadas por mim no `historico.py`, então a diferença entre os planos não é uma descoberta.
+- **powerbi/**: o painel, salvo como projeto do Power BI (PBIP, em arquivos de texto, para o Git mostrar cada mudança). Os dados não vão junto: cada pessoa gera os seus.
 - **test_regua.py** e **test_painel.py**: testes automáticos das bordas de cada faixa, da multa, das regras do banco e dos CSVs.
 - **test_seguranca.py**: testes das proteções descritas em [Segurança e privacidade](#segurança-e-privacidade).
 - Entradas protegidas: o programa não quebra se o aluno digitar letras no valor, aceita vírgula ou ponto e repete a pergunta até receber um plano válido.
@@ -65,6 +72,8 @@ Dados do painel (o `historico.py` apaga e recria o `historico.db`):
 
     python historico.py
     python painel.py
+
+Depois, abra `powerbi/Verbo.pbip` no Power BI Desktop e clique em **Atualizar**. O `painel.py` já grava no projeto a pasta dos CSVs, num arquivo que fica fora do Git.
 
 Testes:
 
@@ -106,4 +115,5 @@ Testes:
 - Duas tabelas ligadas por chave estrangeira, com `CHECK` para o banco recusar dados inválidos
 - Atraso calculado no SQL a partir do vencimento e classificação com `CASE WHEN`
 - Testes automáticos com `unittest`, principalmente nas bordas das regras
+- Modelo de dados no Power BI: tabelas ligadas, calendário e medidas em DAX, com os números conferidos contra o Python
 - Versionamento com Git e publicação no GitHub, com `.gitignore` para não subir arquivos temporários

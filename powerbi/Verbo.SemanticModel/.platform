@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Verbo"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "6f83d904-56e6-4abc-a15c-56937421bb9a"
+  }
+}
